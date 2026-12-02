@@ -63,6 +63,8 @@ fn main() {
 
     println!("cargo::rustc-link-lib=sycl");
     println!("cargo::rustc-link-lib=intlc");
+    println!("cargo::rerun-if-env-changed=ONEAPI_CXX");
+    println!("cargo::rerun-if-env-changed=CMPLR_ROOT");
 
     for source in cpp_sources {
         println!("cargo::rerun-if-changed={source}");
@@ -79,6 +81,14 @@ fn get_compiler_path() -> Result<PathBuf, Error> {
         if path.exists() {
             return Ok(path);
         }
+        // Don't silently fall back to another compiler when one was explicitly requested.
+        return Err(Error::new(
+            std::io::ErrorKind::NotFound,
+            format!(
+                "ONEAPI_CXX points to a nonexistent path: {}",
+                path.display()
+            ),
+        ));
     }
     if let Ok(path) = std::env::var("CMPLR_ROOT") {
         let path = PathBuf::from(path).join("bin/icpx");
