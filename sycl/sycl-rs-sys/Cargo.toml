@@ -13,7 +13,7 @@ homepage.workspace = true
 
 [dependencies]
 cxx = "1.0.198"
-futures = "0.3.34"
+futures = { version = "0.3.34", default-features = false }
 
 [build-dependencies]
 cxx-build = "1.0.198"
