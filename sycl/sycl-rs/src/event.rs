@@ -74,6 +74,8 @@ impl Future for EventFuture {
                     this.queue.replace(queue);
                 }
                 Err(_) => {
+                    // The callback was never enqueued, so release the reference it would own.
+                    unsafe { Arc::decrement_strong_count(ptr) };
                     return Poll::Ready(result);
                 }
             }
