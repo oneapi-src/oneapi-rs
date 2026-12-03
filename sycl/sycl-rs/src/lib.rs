@@ -137,3 +137,66 @@ pub type Result<T> = std::result::Result<T, SyclError>;
 mod private {
     pub trait Sealed {}
 }
+
+/// Compile-fail checks for the type-level guarantees of the public API.
+#[cfg(doctest)]
+mod compile_fail {
+    /// Device USM memory cannot be dereferenced on the host.
+    ///
+    /// ```compile_fail,E0614
+    /// use sycl_rs::prelude::*;
+    /// let queue = Queue::new();
+    /// let array = unsafe { queue.alloc_uninit_device::<u32>(4) };
+    /// let _ = &*array;
+    /// ```
+    struct DeviceMemoryOnHost;
+
+    /// Only `Pod` types can be passed as kernel arguments.
+    ///
+    /// ```compile_fail,E0277
+    /// use sycl_rs::prelude::*;
+    /// fn args(_: impl KernelArgumentList<1>) {}
+    /// args(String::new());
+    /// ```
+    struct NonPodKernelArgument;
+
+    /// The derive macro rejects structs with non-`Pod` fields.
+    ///
+    /// ```compile_fail,E0277
+    /// use sycl_rs::prelude::*;
+    /// #[derive(KernelArgumentList)]
+    /// struct Args {
+    ///     name: String,
+    /// }
+    /// ```
+    struct DeriveNonPodField;
+
+    /// The derive macro only supports structs.
+    ///
+    /// ```compile_fail
+    /// use sycl_rs::prelude::*;
+    /// #[derive(KernelArgumentList)]
+    /// enum Args {
+    ///     A(f32),
+    /// }
+    /// ```
+    struct DeriveOnEnum;
+
+    /// Sealed traits cannot be implemented outside the crate.
+    ///
+    /// ```compile_fail,E0277
+    /// struct Mine;
+    /// impl sycl_rs::info::InfoTarget for Mine {}
+    /// ```
+    struct ExternalSealedImpl;
+
+    /// Kernels can only be launched over 1, 2 or 3 dimensions.
+    ///
+    /// ```compile_fail,E0277
+    /// use sycl_rs::prelude::*;
+    /// fn launch(queue: &mut Queue, kernel: &Kernel) {
+    ///     let _ = unsafe { queue.launch::<0, 4>(NdRange::new([1; 4], [1; 4]), kernel, ()) };
+    /// }
+    /// ```
+    struct FourDimensionalLaunch;
+}

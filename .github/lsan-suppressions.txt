@@ -4,3 +4,6 @@ leak:libigdrcl.so
 
 # Intel OpenCL adapter queue/event/context leaks reported at process exit.
 leak:libur_adapter_opencl.so
+
+# Intel OpenCL CPU runtime leaks on kernel build/lookup error paths.
+leak:libintelocl.so
