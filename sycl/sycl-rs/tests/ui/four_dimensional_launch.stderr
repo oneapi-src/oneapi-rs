@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `sycl_rs::prelude::NdRange<4>: ValidDimension` is not satisfied
+  --> tests/ui/four_dimensional_launch.rs:12:43
+   |
+12 |     let _ = unsafe { queue.launch::<0, 4>(NdRange::new([1; 4], [1; 4]), kernel, ()) };
+   |                            ------         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ValidDimension` is not implemented for `sycl_rs::prelude::NdRange<4>`
+   |                            |
+   |                            required by a bound introduced by this call
+   |
+help: the following other types implement trait `ValidDimension`
+  --> src/range.rs
+   |
+   | impl ValidDimension for NdRange<1> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `sycl_rs::prelude::NdRange`
+...
+   | impl ValidDimension for NdRange<2> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `sycl_rs::prelude::NdRange<2>`
+...
+   | impl ValidDimension for NdRange<3> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `sycl_rs::prelude::NdRange<3>`
+note: required by a bound in `sycl_rs::prelude::Queue::launch`
+  --> src/queue.rs
+   |
+   | impl Queue {
+...
+   |     pub unsafe fn launch<const ARGC: usize, const DIMENSIONS: usize>(
+...
+   |         NdRange<DIMENSIONS>: ValidDimension,
+   |                              ^^^^^^^^^^^^^^ required by this bound in `Queue::launch`

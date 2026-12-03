@@ -1,0 +1,7 @@
+error: This derive macro only works on structs.
+  --> tests/ui/derive_on_enum.rs:12:1
+   |
+12 | / enum Args {
+13 | |     A(f32),
+14 | | }
+   | |_^
