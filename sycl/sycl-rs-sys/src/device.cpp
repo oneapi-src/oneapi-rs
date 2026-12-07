@@ -86,8 +86,12 @@ bool can_access_peer(std::unique_ptr<Device> &device, Device const &peer,
   switch (value) {
   case PeerAccess::AccessSupported:
     access = syclext::peer_access::access_supported;
+    break;
   case PeerAccess::AtomicsSupported:
     access = syclext::peer_access::atomics_supported;
+    break;
+  default:
+    return false;
   }
   return device->ext_oneapi_can_access_peer(peer, access);
 }
