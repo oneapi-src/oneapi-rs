@@ -35,6 +35,7 @@ use crate::{
 /// may be temporary for use on a specific device.
 ///
 /// `UsmBox`es can be constructed by methods provided by the [`Queue`](`crate::queue::Queue`) class.
+/// A box with zero bytes of storage is passed to a kernel as a null pointer.
 ///
 /// The `UsmBox` struct takes a generic parameter [`UsmAlloc`](`crate::usm::UsmAlloc`) for
 /// specifying an allocator which is used by the SYCL runtime when allocating temporary memory on
@@ -78,8 +79,13 @@ impl<T, A: UsmAlloc> UsmBox<T, A> {
 
     /// Returns the bytes of the USM pointer itself, which is what a kernel receives.
     unsafe fn as_raw_arg_impl(&self) -> &[u8] {
-        let data: *const NonNull<T> = &self.data;
-        unsafe { slice::from_raw_parts(data.cast::<u8>(), std::mem::size_of::<NonNull<T>>()) }
+        let bytes = if self.layout.size() == 0 {
+            let null: &'static *const () = &std::ptr::null();
+            std::ptr::from_ref(null).cast::<u8>()
+        } else {
+            std::ptr::from_ref(&self.data).cast::<u8>()
+        };
+        unsafe { slice::from_raw_parts(bytes, size_of::<NonNull<T>>()) }
     }
 }
 

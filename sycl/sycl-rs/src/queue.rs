@@ -132,8 +132,11 @@ impl Queue {
         value: i32,
         dep_events: &[&Event],
     ) -> Result<Event> {
-        let ptr = array.get_byte_ptr();
         let num_bytes = array.get_byte_size();
+        if num_bytes == 0 {
+            return self.barrier_with_deps(dep_events);
+        }
+        let ptr = array.get_byte_ptr();
         let dep_events = dep_events
             .iter()
             .map(|e| EventPtr {
@@ -218,6 +221,10 @@ impl Queue {
             dst.get_len(),
             "source and destination array lengths differ"
         );
+        let num_bytes = src.get_byte_size();
+        if num_bytes == 0 {
+            return self.barrier_with_deps(dep_events);
+        }
 
         // TODO: Resolve the C++ lifetime elision issue
         let dep_events = dep_events
@@ -227,7 +234,6 @@ impl Queue {
             })
             .collect::<Vec<_>>();
 
-        let num_bytes = src.get_len() * size_of::<T>();
         unsafe {
             ffi::memcpy(
                 &mut self.0,

@@ -30,6 +30,7 @@ pin-project = "1.1.13"
 criterion = { version = "0.8.2", features = ["html_reports"] }
 half = { version = "2.7.1", features = ["bytemuck"] }
 tokio = { version = "1.53.3", features = ["macros", "rt", "rt-multi-thread"] }
+trybuild = "1"
 
 [[bench]]
 name = "batch_memcpy"

@@ -62,6 +62,9 @@ impl<T: UsmAllocatorKind> From<&Queue> for UsmAllocator<T> {
 
 unsafe impl<T: UsmAllocatorKind> Allocator for UsmAllocator<T> {
     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
+        if layout.size() == 0 {
+            return Ok(NonNull::slice_from_raw_parts(layout.dangling_ptr(), 0));
+        }
         let ptr = unsafe { T::alloc(layout.align(), layout.size(), &self.queue) }
             .map_err(|_e| AllocError)?;
 
@@ -71,7 +74,10 @@ unsafe impl<T: UsmAllocatorKind> Allocator for UsmAllocator<T> {
         Ok(slice)
     }
 
-    unsafe fn deallocate(&self, ptr: NonNull<u8>, _layout: Layout) {
+    unsafe fn deallocate(&self, ptr: NonNull<u8>, layout: Layout) {
+        if layout.size() == 0 {
+            return;
+        }
         unsafe {
             ffi::free(ptr.as_ptr(), &self.queue.0);
         }

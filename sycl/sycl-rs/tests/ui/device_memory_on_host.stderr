@@ -1,0 +1,5 @@
+error[E0614]: type `UsmBox<u32, UsmAllocator<DeviceAllocator>>` cannot be dereferenced
+  --> tests/ui/device_memory_on_host.rs:14:14
+   |
+14 |     let _ = &*array;
+   |              ^^^^^^ can't be dereferenced

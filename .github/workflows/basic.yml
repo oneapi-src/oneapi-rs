@@ -104,7 +104,8 @@ jobs:
         RUSTFLAGS: -Zemit-stack-sizes -Zcf-protection=full
         CARGO_TARGET_DIR: target/hardened
       run: |
-        cargo +nightly test --workspace --verbose
+        # Nightly uses a different rustc version, so diagnostics can differ from the stable trybuild snapshots.
+        cargo +nightly test --workspace --verbose -- --skip public_api_rejects_invalid_usage
         cargo +nightly build --workspace --release --verbose
 
   sanitizers:
@@ -137,8 +138,10 @@ jobs:
         LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan-suppressions.txt
         RUSTFLAGS: -Zsanitizer=${{ matrix.sanitizer }}
       run: |
+        # The stable job checks trybuild snapshots; nightly diagnostics can differ.
         cargo +nightly test \
-          --workspace --lib --tests --target x86_64-unknown-linux-gnu --verbose
+          --workspace --lib --tests --target x86_64-unknown-linux-gnu --verbose \
+          -- --skip public_api_rejects_invalid_usage
 
   trivy:
     name: Trivy scan
