@@ -205,7 +205,10 @@ jobs:
     - name: Audit dependencies against RustSec
       run: |
         audit_dir="$(mktemp -d "$RUNNER_TEMP/rustsec.XXXXXX")"
-        cargo +stable audit --db "$audit_dir/advisory-db" --deny unsound --format sarif > cargo-audit.sarif
+        audit_status=0
+        cargo +stable audit --db "$audit_dir/advisory-db" --deny unsound --format sarif > cargo-audit.sarif || audit_status=$?
+        jq -r '.runs[].results[]?.message.text' cargo-audit.sarif
+        exit "$audit_status"
 
     - name: Upload RustSec findings
       # Upload the report even when the audit step fails on findings.
