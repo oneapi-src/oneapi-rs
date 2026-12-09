@@ -138,6 +138,12 @@ jobs:
         LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan-suppressions.txt
         RUSTFLAGS: -Zsanitizer=${{ matrix.sanitizer }}
       run: |
+        # Add external symbolizer for leak sanitizer to resolve symbols in leak reports
+        if [[ "$RUSTFLAGS" == -Zsanitizer=leak ]]; then
+          symbolizer="$(dirname "$ONEAPI_CXX")/compiler/llvm-symbolizer"
+          test -x "$symbolizer"
+          export LSAN_OPTIONS="$LSAN_OPTIONS:external_symbolizer_path=$symbolizer:fast_unwind_on_malloc=0"
+        fi
         # The stable job checks trybuild snapshots; nightly diagnostics can differ.
         cargo +nightly test \
           --workspace --lib --tests --target x86_64-unknown-linux-gnu --verbose \
