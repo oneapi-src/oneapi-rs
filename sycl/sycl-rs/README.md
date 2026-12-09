@@ -11,7 +11,7 @@ Rust bindings for SYCL and the Intel oneAPI programming environment.
 The tested configuration is:
 
 - Linux
-- Intel oneAPI Toolkit 2026.1
+- Intel oneAPI Toolkit 2026.2.1
 - A SYCL device supported by the installed oneAPI runtime
 
 Other operating systems, oneAPI releases, and SYCL implementations are not
@@ -20,7 +20,7 @@ currently tested or supported.
 ## Prerequisites
 
 - A Rust toolchain with Rust 2024 edition support
-- Intel oneAPI Toolkit 2026.1, including the DPC++/C++ compiler and SYCL runtime
+- Intel oneAPI Toolkit 2026.2.1, including the DPC++/C++ compiler and SYCL runtime
 
 Initialize the oneAPI environment before building or running the project:
 

@@ -17,7 +17,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 
 [dependencies]
 sycl-rs = { version = "0.1.0", path = "../sycl/sycl-rs" }

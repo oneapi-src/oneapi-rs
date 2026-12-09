@@ -2,8 +2,14 @@
 # Intel GPU OpenCL driver initialization allocations.
 leak:libigdrcl.so
 
+# oneAPI 2026.2.1 ICD loader
+leak:^khrIcdVendorAdd$
+
 # Intel OpenCL adapter queue/event/context leaks reported at process exit.
 leak:libur_adapter_opencl.so
+leak:^ur::opencl::urQueueCreate(
+leak:^ur::opencl::createUREvent(
+leak:^ur::opencl::urContextCreate(
 
 # Intel OpenCL CPU runtime leaks on kernel build/lookup error paths.
 leak:libintelocl.so

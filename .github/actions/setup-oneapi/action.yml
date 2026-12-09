@@ -8,25 +8,34 @@ runs:
       id: check-oneapi
       shell: bash
       run: |
-        if [ -f /home/test-user/intel/oneapi/setvars.sh ]; then
-          echo "installed=true" >> $GITHUB_OUTPUT
+        root="$HOME/intel/oneapi-2026.2.1"
+        echo "root=$root" >> "$GITHUB_OUTPUT"
+        if [[ -f "$root/setvars.sh" ]] &&
+           "$root/compiler/latest/bin/icpx" --version | grep -Eq '(^| )2026\.2\.1( |$)'; then
+          echo "installed=true" >> "$GITHUB_OUTPUT"
         else
-          echo "installed=false" >> $GITHUB_OUTPUT
+          echo "installed=false" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Install oneAPI
       if: steps.check-oneapi.outputs.installed != 'true'
       shell: bash
+      env:
+        INSTALL_ROOT: ${{ steps.check-oneapi.outputs.root }}
       run: |
-        installer="intel-oneapi-toolkit-2026.1.0.192_offline.sh"
-        checksum="9d969de9cafbb698bf50f088c4b5174b50fc816f504049e685d6f6d198e10dbc17ef2cd4cfb0bc2b3d2179644a8d77d1"
+        installer="$RUNNER_TEMP/intel-oneapi-toolkit-2026.2.1.56_offline.sh"
+        checksum="408ed0552a731be2d52b21a1756612b911c5fae640b9088f74aab9b4372045b576cf650f3e47ea4420733bce32648335"
         curl --fail --location --retry 3 --silent --show-error --output "$installer" \
-          "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/33cb2a22-ddf1-4aa9-8d68-1f5a118acaf2/intel-oneapi-toolkit-2026.1.0.192_offline.sh"
+          "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/472e8a23-9928-43e1-b2f3-2e31bac800a7/${installer##*/}"
         echo "$checksum  $installer" | sha384sum --check
-        sh "./$installer" -a --silent --cli --eula accept
+        sh "$installer" -a --silent --cli --eula accept --install-dir "$INSTALL_ROOT"
 
     - name: Export oneAPI environment
       shell: bash
+      env:
+        INSTALL_ROOT: ${{ steps.check-oneapi.outputs.root }}
       run: |
-        source /home/test-user/intel/oneapi/setvars.sh
-        printenv | grep -E '^(PATH|LD_LIBRARY_PATH|LIBRARY_PATH|CPATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH)=' >> $GITHUB_ENV
+        source "$INSTALL_ROOT/setvars.sh" --force
+        export ONEAPI_CXX="$INSTALL_ROOT/compiler/latest/bin/icpx"
+        icpx --version | grep -E '(^| )2026\.2\.1( |$)'
+        printenv | grep -E '^(ONEAPI_CXX|PATH|LD_LIBRARY_PATH|LIBRARY_PATH|CPATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH)=' >> "$GITHUB_ENV"
