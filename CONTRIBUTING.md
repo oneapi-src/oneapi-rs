@@ -3,7 +3,7 @@
 ## Development setup
 
 Install a Rust toolchain with Rust 2024 edition support and Intel oneAPI Toolkit
-2026.1. Clone the repository and initialize the oneAPI environment:
+2026.2.1. Clone the repository and initialize the oneAPI environment:
 
 ```bash
 git clone https://github.com/oneapi-src/oneapi-rs.git

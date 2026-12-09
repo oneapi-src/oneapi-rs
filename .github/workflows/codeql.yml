@@ -39,6 +39,14 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+    - name: Trust the checkout for this CodeQL job
+      run: |
+        {
+          echo 'GIT_CONFIG_COUNT=1'
+          echo 'GIT_CONFIG_KEY_0=safe.directory'
+          echo "GIT_CONFIG_VALUE_0=$GITHUB_WORKSPACE"
+        } >> "$GITHUB_ENV"
+
     - name: Setup oneAPI
       uses: ./.github/actions/setup-oneapi
 

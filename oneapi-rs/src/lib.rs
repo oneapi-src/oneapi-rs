@@ -21,7 +21,7 @@
 //! source <oneapi_install_directory>/setvars.sh
 //! ```
 //!
-//! This project was tested on oneAPI Toolkit 2026.1 and requires the Unified Runtime over Level Zero
+//! CI targets oneAPI Toolkit 2026.2.1. The project requires the Unified Runtime over Level Zero
 //! driver version 1.14.37020 or newer. For more detailed information check out the
 //! [required extensions](crate#required-extensions) section.
 
