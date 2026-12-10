@@ -34,6 +34,8 @@ jobs:
             build-mode: manual
           - language: rust
             build-mode: none
+          - language: actions
+            build-mode: none
 
     steps:
     - name: Checkout repository
@@ -48,6 +50,7 @@ jobs:
         } >> "$GITHUB_ENV"
 
     - name: Setup oneAPI
+      if: matrix.language != 'actions'
       uses: ./.github/actions/setup-oneapi
 
     - name: Initialize CodeQL
@@ -57,6 +60,7 @@ jobs:
         build-mode: ${{ matrix.build-mode }}
 
     - name: Build
+      if: matrix.language != 'actions'
       run: cargo build --verbose
 
     - name: Perform CodeQL Analysis
