@@ -236,6 +236,7 @@ jobs:
       PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
 
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -259,6 +260,25 @@ jobs:
       with:
         name: ${{ env.PAGES_ARTIFACT }}
         path: target/doc
+
+    - name: Wait for Pages artifact metadata
+      timeout-minutes: 2
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"
+        for attempt in {1..12}; do
+          if count=$(gh api --method GET "$endpoint" -f name="$PAGES_ARTIFACT" --jq '.total_count'); then
+            case "$count" in
+              1) exit 0 ;;
+              0) ;;
+              *) echo "::error::Expected one $PAGES_ARTIFACT artifact, got $count"; exit 1 ;;
+            esac
+          fi
+          if (( attempt < 12 )); then sleep 5; fi
+        done
+        echo "::error::Could not confirm visibility of $PAGES_ARTIFACT in run $GITHUB_RUN_ID after 12 attempts"
+        exit 1
 
     - name: Deploy documentation to GitHub Pages
       id: deployment
