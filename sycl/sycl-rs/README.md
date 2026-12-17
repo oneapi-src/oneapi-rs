@@ -3,8 +3,8 @@
 Rust bindings for SYCL and the Intel oneAPI programming environment.
 
 > [!WARNING]
-> SYCL-rs is experimental, has not released version 0.1.0, and is not ready
-> for production use. Its API may change without notice.
+> SYCL-rs is experimental and is not ready for production use. Its API may
+> change without notice.
 
 ## Supported platforms
 
@@ -19,7 +19,7 @@ currently tested or supported.
 
 ## Prerequisites
 
-- A Rust toolchain with Rust 2024 edition support
+- Rust 1.100 or newer
 - Intel oneAPI Toolkit 2026.2.1, including the DPC++/C++ compiler and SYCL runtime
 
 Initialize the oneAPI environment before building or running the project:
@@ -50,6 +50,7 @@ cargo build
 ## Quick start
 
 Build the workspace from source:
+
 ```bash
 git clone https://github.com/oneapi-src/oneapi-rs.git
 cd oneapi-rs
@@ -73,10 +74,10 @@ cargo run -p sycl-rs --example kernel_launch
 
 ## Documentation
 
-- [API documentation](https://docs.rs/sycl_rs/)
-- [Examples](sycl/sycl-rs/examples)
-- [Contributing](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
+- [API documentation](https://docs.rs/sycl-rs/)
+- [Examples](https://github.com/oneapi-src/oneapi-rs/tree/main/sycl/sycl-rs/examples)
+- [Contributing](https://github.com/oneapi-src/oneapi-rs/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/oneapi-src/oneapi-rs/blob/main/CHANGELOG.md)
 
 ## License
 
