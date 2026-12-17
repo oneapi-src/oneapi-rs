@@ -57,14 +57,14 @@
 //!     let mut queue = Queue::new();
 //!     let mut device_array = queue.alloc_device::<f32>(1024)?.wait()?;
 //!
-//!     // 3. Build a SYCL kernel.
+//!     // 2. Build a SYCL kernel.
 //!     let kernel = queue
 //!         .get_context()
 //!         .create_kernel_bundle_from_source(IOTA_SRC)?
 //!         .build()?
 //!         .get_kernel("iota")?;
 //!
-//!     // 4. Launch your kernel.
+//!     // 3. Launch your kernel.
 //!     unsafe {
 //!         queue.launch(
 //!             NdRange::new([1024], [16]),
@@ -76,7 +76,7 @@
 //!
 //!     let mut host_array = queue.alloc_host::<f32>(1024)?.wait()?;
 //!
-//!     // 5. Copy your data to the host.
+//!     // 4. Copy your data to the host.
 //!     queue.copy(&device_array, &mut host_array)?.wait()?;
 //!
 //!     // You can access your host data just like a normal Rust slice.
