@@ -1,6 +1,6 @@
 [package]
 name = "sycl-rs"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rust bindings for SYCL"
 documentation = "https://docs.rs/sycl-rs"
 keywords = ["oneapi", "sycl", "gpu"]
@@ -21,8 +21,8 @@ repository.workspace = true
 [dependencies]
 bytemuck = "1.25.2"
 cxx = "1.0.198"
-sycl-rs-sys = { version = "0.1.0", path = "../sycl-rs-sys" }
-sycl-rs-derive = { version = "0.1.0", path = "../sycl-rs-derive" }
+sycl-rs-sys = { version = "0.2.0", path = "../sycl-rs-sys" }
+sycl-rs-derive = { version = "0.2.0", path = "../sycl-rs-derive" }
 pin-project = "1.1.13"
 
 [dev-dependencies]
